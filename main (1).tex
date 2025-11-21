@@ -1,0 +1,316 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{times} % Times New Roman font
+\usepackage{booktabs}   % for cleaner horizontal lines
+\usepackage{array}      % for better column formatting
+\usepackage[table,xcdraw]{xcolor} % optional, for coloring if needed
+\usepackage{csquotes} % recommended for biblatex
+\PassOptionsToPackage{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}{hyperref}
+\usepackage[style=apa,backend=biber]{biblatex}
+\DeclareLanguageMapping{english}{english-apa} % APA language mapping
+
+\addbibresource{PATTERN.bib} % your Zotero .bib file
+\usepackage{hyperref}
+
+% Page Setup
+\geometry{margin=1in}
+\setstretch{1.15}
+
+% Section formatting (12 pt headings)
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{12}{14}\selectfont}
+  {\thesection.}{1em}{}
+
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{12}{14}\selectfont}
+  {\thesection.}{1em}{}
+\titlespacing*{\section}{0pt}{1em}{0.2em}  % <--- reduce after-space here
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{14}\selectfont}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{1em}{0.2em}
+
+% Paragraph formatting: no indent, space between paragraphs
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+
+\usepackage[none]{hyphenat}
+\sloppy
+
+\begin{document}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+In the recent years, machine learning (ML) has found immense applications across various fields. This has transformed the way data-driven decisions are made \parencite{biswasMachineLearningBasedModel2023}. The healthcare sector is currently one of the fields where machine learning is employed extensively. Its applications in the sector include disease diagnosis, medical image analysis, patient outcome prediction, personalized treatment planning and risk stratification \parencites{boukhatemHeartDiseasePrediction2022}{shetaHeartDiseaseDiagnosis2024}. Machine learning is a subset of artificial intelligence that enables systems to learn patterns from data and improve performance on tasks without being explicitly programmed. ML techniques are broadly divided into supervised learning, unsupervised learning and reinforcement learning \parencite{salmanRandomForestAlgorithm2024}. 
+
+Supervised learning relies on labeled data to train models to predict specific outcomes and includes popular algorithms such as decision trees, support vector machines (SVM), k-nearest neighbors (k-NN), logistic regression and neural networks \parencite{shetaHeartDiseaseDiagnosis2024}. Unsupervised learning explores and aims to identify patterns in unlabeled data, while reinforcement learning focuses on learning optimal strategies through trial and error \parencite{salmanRandomForestAlgorithm2024}. In this study, we aim to investigate and compare the effectiveness of the decision tree and random forest machine learning algorithms in predicting heart disease, also known as Cardiovascular Disease (CVD). We also aim to critically analyze their strengths, limitations and interpretability and evaluate their predictive performance in a clinical context. 
+
+According to the World Health Organization, the death rate from cardiovascular disease globally was around 17.7 million in 2015, and is expected to rise to almost 30 million by 2040 \parencites{bhattEffectiveHeartDisease2023}{kavithaHeartDiseasePrediction2021}. Echocardiogram (heart ultrasound), cardiac magnetic resonance imaging (MRI), stress tests and angiography are commonly used by physicians to diagnose cardiovascular problems. However, their costs are relatively high and unaffordable for majority of the population, especially in low resource settings. Furthermore, these methods are time consuming and may yield erroneous diagnostic results due to human errors \parencite{bhattEffectiveHeartDisease2023}. Machine learning addresses these limitations by analyzing comprehensive patient datasets to predict disease risk earlier and more accurately. In this study, predictive models were built using the Cleveland heart disease dataset that is publicly available at the UCI Machine Learning Repository \parencite{andrasjanosiHeartDisease1989}. All the computation, pre-processing, and visualization were conducted on Google Colab using Python. 
+
+
+\section{Theoretical Background}
+\subsection{Decision Trees}
+The Decision Tree (DT) is a supervised learning algorithm used for both classification and regression tasks. It represents decisions and their possible consequences in a tree-like structure, making it particularly effective for managing and interpreting large datasets \parencites{aliRandomForestsDecision2012}{podgorelecDecisionTreesOverview2002}. Decision trees are often depicted as flowcharts, where the root node represents the starting point of consideration for the entire dataset, internal nodes represent tests on features or attributes, branches denote outcomes of these tests, and leaf nodes indicate the final predicted class or value of the tree \parencite{salmanRandomForestAlgorithm2024}. The model operates by recursively splitting the dataset into subsets based on the feature that offers the most significant improvement in purity at each step. 
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.7\textwidth]{root node.png} % adjust width or height
+    \caption{Illustration of a decision tree}
+    \label{fig:example}
+\end{figure}
+
+The construction of a decision tree follows a series of steps. The algorithm starts by selecting the feature which, when used to split the data, results in the best separation of classes or the highest reduction in impurity. Impurity measures disorder or uncertainty in the dataset \parencite{shetaHeartDiseaseDiagnosis2024}. The dataset is partitioned into subsets according to the values of the chosen feature. Each tree branch represents a specific value or range of values for the selected feature . Selecting the best feature and splitting the data is repeated recursively for each child node until the tree reaches a specified maximum depth, or attains a minimum number of samples in a leaf node, or when further splits no longer improve the impurity measure \parencite{kavithaHeartDiseasePrediction2021}.
+
+Once a stopping condition is met, the algorithm assigns each leaf node a class label or a regression value. In classification tasks, the leaf node is assigned the most common class to determine its predicted class. In regression tasks, the predicted value for a leaf node is determined by assigning either the mean or median of the target values \parencites{singhkushwahComparativeStudyRegressor2022}{parvinProposingClassifierEnsemble2015}. The algorithm follows the path from the root node down to a leaf node by applying the same feature tests used during training to predict a new, unseen instance. The prediction at the leaf node is then assigned to the instance. Model performance is evaluated using measures like recall, accuracy, precision and F1-score for classification tasks, or mean squared error (MSE) for regression \parencite{shetaHeartDiseaseDiagnosis2024}.
+
+In decision trees, impurity serves as a metric for evaluating the degree of disorder or uncertainty within a dataset or its constituent subsets. It aids in assessing how effectively a particular feature can partition the data into more consistent groups. The selection of an impurity measure depends on whether the task involves classification or regression. In classification tasks, impurity measures, such as the Gini index or entropy, quantify the degree of mixing of different class labels within a set of data points \parencite{shetaHeartDiseaseDiagnosis2024}. The goal is to select features that minimize impurity, leading to well-defined and distinct groups. For regression tasks, impurity measures like variance assess the spread or dispersion of the target variable values within subsets. The objective is to identify features that result in subsets with reduced variance, contributing to more accurate and cohesive predictions \parencite{singhkushwahComparativeStudyRegressor2022}.
+
+Gini index estimates the probability of misclassifying a randomly chosen sample based on how the classes are spread out in that subset \parencite{shetaHeartDiseaseDiagnosis2024}. It is calculated as follows for a node with multiple classes: 
+\[
+Gini(p) = 1 - \sum_{i=1}^{c} p_i^2
+\]
+
+Where the probability of a class i being present in the node is Pi and c is the number of classes. Gini impurity ranges from 0 (perfectly pure, all samples belong to the same class) to 0.5 (maximum)
+
+Entropy measures the disorder or randomness in a data set. It is calculated as follows: 
+\[
+Entropy(p) = - \sum_{i=1}^{c} p_i^2\;log_2\;p_i
+\]
+Entropy ranges from 0 (perfectly pure) to 1 (maximum impurity). Entropy changes when training examples are divided into smaller groups using a decision tree node. The measurement of this change in entropy is information gain \parencites{bhattEffectiveHeartDisease2023}{shetaHeartDiseaseDiagnosis2024}.
+
+Decision trees possess several advantages. They are simple to visualize, easily interpretable and capable of handling both numerical and categorical data. Their graphical representation facilitates understanding of how individual features influence model predictions. Additionally, DTs can capture nonlinear relationships without requiring data scaling or complex transformations \parencite{bhattEffectiveHeartDisease2023}. However, they are prone to overfitting, in which the tree grows too intricately and adjusts to the noise in the training data. Overfitting reduces the model’s generalizability to new data. Techniques such as pruning, limiting tree depth, or using ensemble methods like random forests can help mitigate this issue \parencites{parvinProposingClassifierEnsemble2015}{singhkushwahComparativeStudyRegressor2022}.
+
+\subsection{Random Forests}
+The Random Forest algorithm is an ensemble learning method that combines multiple decision trees to achieve more accurate and stable predictions, reduce variance and mitigate overfitting, which are common limitations associated with single decision trees \parencite{kavithaHeartDiseasePrediction2021}. Ensemble learning is where a set of independently trained classifiers are combined to form a stronger overall model. In essence, Random Forest constructs an ensemble of decision trees and aggregates their predictions through majority voting or averaging \parencite{parvinProposingClassifierEnsemble2015}. Developed by Leo Breiman in 2001, the algorithm has become one of the most widely used for both classification and regression tasks owing to its robustness, versatility and ability to handle high dimensional and heterogeneous data \parencite{bhattEffectiveHeartDisease2023}.
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.7\textwidth]{iY55n.jpg} % adjust width or height
+    \caption{Illustration of a random forest}
+    \label{fig:example}
+\end{figure}
+
+In this algorithm, the randomization occurs in two ways namely; random sampling of data for bootstrap samples (bootstrap aggregation) and random selection of input features for generating individual base decision trees \parencite{parvinProposingClassifierEnsemble2015}. This dual randomization ensures that individual trees are de-correlated, thereby enhancing the ensemble’s generalization ability. If the original training dataset contains N records and m individual classifiers are to be generated, bootstrap aggregation (bagging) involves creating m bootstrap samples, each of size N, by sampling with replacement from the original data \parencite{aliRandomForestsDecision2012}. Each bootstrap sample is used to train one decision tree. Consequently, some instances appear multiple times in a bootstrap sample, while approximately one third are left out. These omitted samples are referred to as Out-of-Bag (OOB) data and play a crucial role in evaluating model performance without requiring a separate validation dataset \parencite{salmanRandomForestAlgorithm2024}. This built-in validation approach is one of the distinguishing advantages of Random Forest. 
+
+If the number of available input features is M, a smaller number m (where $m \ll M$) is randomly chosen such that only these m features are considered for determining the best split at each node of each tree. The best split among the selected subset is then used to partition the node, and this process continues recursively until the stopping criterion is met \parencites{salmanRandomForestAlgorithm2024}{parvinProposingClassifierEnsemble2015}. Over multiple iterations, this process creates several perturbed versions of the dataset, allowing the forest to learn diverse representations of the data. The parameter controlling the number of features considered at each node is often referred to as mtry or k, while nodesize determines the minimum number of observations required in each leaf node. The algorithm also has an inherent mechanism for assessing feature importance by calculating either the mean decrease in impurity (Gini importance) or the permutation-based importance, both of which provide insights into the relative contribution of each feature to the predictive model \parencite{aliRandomForestsDecision2012}. 
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.7\textwidth]{Bagging.png} % adjust width or height
+    \caption{Illustration of Bootstrapping in Random Forest}
+    \label{fig:example}
+\end{figure}
+
+Trees in a Random Forest are grown to their maximum extent without pruning, a contrast to traditional decision trees that require pruning to prevent overfitting. The number of trees in the forest, denoted as Ntree, is a predefined parameter, commonly ranging between 500 and 1000 in practice \parencite{parvinProposingClassifierEnsemble2015}. Once the forest is constructed, prediction for a new instance is made by passing it through every tree in the forest. Each tree outputs a class label in classification or a numerical value in regression, and these outputs are aggregated. For classification, aggregation is through majority voting, whereas in regression, it is through averaging to yield the final model prediction. For instance, in a classification problem involving tumor subtype prediction, if 800 out of 1000 trees predict subtype A, the ensemble’s final prediction will be subtype A \parencites{parvinProposingClassifierEnsemble2015}{dhankaRandomForestHeart2021}. 
+
+
+Mathematically, for classification problems, the Random Forest prediction Y for an instance x is given by:
+\[
+Y = \text{mode}\{h_1(x), h_2(x), \ldots, h_K(x)\}
+\]
+and for regression:
+\[
+Y = \frac{1}{K} \sum_{k=1}^{K} h_k(x)
+\]
+where $h_K(x)$ represents the prediction of the $k_{th}$ decision tree and K is the total number of trees in the ensemble \parencite{salmanRandomForestAlgorithm2024}. 
+
+
+
+\section{Methods}
+\subsection{Dataset description}
+For this study, the Cleveland Heart Disease dataset was used to develop and evaluate predictive models employing the Decision Tree and Random Forest algorithms. This dataset was obtained from the UCI Machine Learning Repository, a widely recognized resource for machine learning datasets. It contains information from 303 patients who were evaluated for heart disease. 14 attributes are considered, one of which is the target variable that typically indicates the presence or absence of heart disease. Other attributes include demographic variables such as age and sex, physiological features such as resting blood pressure, serum cholesterol, fasting blood sugar, maximum heart rate achieved and exercise-induced angina. Diagnostic attributes include chest pain type, slope of the peak exercise ST segment, number of major vessels colored by fluoroscopy and thallium heart scan results \parencite{andrasjanosiHeartDisease1989}. 
+
+In the dataset, 164 patients (54.13\%) were diagnosed with heart disease, while 139 patients (45.87\%) did not have heart disease.This demonstrates a near-balanced distribution. Class balance is critical for training decision tree and random forest classifiers, as it enhances the models’ ability to generalize to unseen data. In contrast, an unbalanced dataset could bias the model toward the majority class, which leads to inflated accuracy yet poor detection of the minority class. This compromises metrics such as ROC-AUC, precision and recall \parencites{moreReviewRandomForest2017}{liuRobustDecisionTree2010}.
+
+\subsection{Data pre-processing}
+The dataset was downloaded in a compressed (zip) format, uploaded and extracted into the working directory for subsequent processing. Appropriate column names were assigned to the dataset, as the original file lacked header information. These column names were obtained from the dataset’s documentation. To ensure reliable analysis, all occurrences of the character “?” were converted into recognized missing value indicators. Initial inspection through shape and missing value counts were used to visualize data completeness and informed subsequent cleaning decisions.
+
+\begin{table}[h!]
+\centering
+\caption{First 5 rows of the dataset}
+\label{tab:first5rows}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cccccccccccccc}
+\toprule
+age & sex & cp & trestbps & chol & fbs & restecg & thalach & exang & oldpeak & slope & ca & thal & target \\
+\midrule
+63.0 & 1.0 & 1.0 & 145.0 & 233.0 & 1.0 & 2.0 & 150.0 & 0.0 & 2.3 & 3.0 & 0.0 & 6.0 & 0 \\
+67.0 & 1.0 & 4.0 & 160.0 & 286.0 & 0.0 & 2.0 & 108.0 & 1.0 & 1.5 & 2.0 & 3.0 & 3.0 & 2 \\
+67.0 & 1.0 & 4.0 & 120.0 & 229.0 & 0.0 & 2.0 & 129.0 & 1.0 & 2.6 & 2.0 & 2.0 & 7.0 & 1 \\
+37.0 & 1.0 & 3.0 & 130.0 & 250.0 & 0.0 & 0.0 & 187.0 & 0.0 & 3.5 & 3.0 & 0.0 & 3.0 & 0 \\
+41.0 & 0.0 & 2.0 & 130.0 & 204.0 & 0.0 & 2.0 & 172.0 & 0.0 & 1.4 & 1.0 & 0.0 & 3.0 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The dataset contains very few missing values (ca - 4, thal - 2). These missing entries were likely caused by unavailable or failed diagnostic tests rather than random recording error \parencite{andrasjanosiHeartDisease1989ba}. This implies a Missing At Random (MAR) or Missing Not At Random (MNAR) mechanism for ca and thal. Because statistical tests for missingness are unreliable with very small missingness groups \parencites{gomez-mendezRegressionMissingData2023}{emmanuelSurveyMissingData2021}, a two-step approach was used to handle missing data. This was done to avoid introducing systematic bias and to preserve the integrity of the clinical features for the predictive models.For each variable containing missing values, a corresponding binary indicator was generated to denote whether the original value was missing (1) or present (0). Missing numeric values were then imputed using the median of the observed entries in their respective variables. Median imputation was used because of its ability to preserve feature range without distorting outliers \parencite{gomez-mendezRegressionMissingData2023}.
+
+The target variable, originally encoded on a scale from 0 to 4 to represent increasing severity of heart disease, was converted into a binary classification variable. As such, individuals with a score greater than zero were labeled as having heart disease, while those with a score of zero were labeled as not having heart disease. All available attributes other than the target were retained as candidate predictors. The dataset was then divided into independent variables (features) and the dependent variable (target label). To evaluate model generalization performance, the data was split into a training set and a testing set using an 80:20 ratio. Therefore, 242 samples were used for training, whereas 61 were used for testing. Stratified sampling was employed to ensure that the distribution of patients with and without heart disease was proportionally preserved in both sets \parencite{kavithaHeartDiseasePrediction2021}. 
+
+\subsection{Feature engineering}
+A feature correlation matrix was examined to identify potential relationships and redundancies among variables. This informed decisions regarding which features required transformation and confirmed that no severe multicollinearity necessitated additional engineered adjustments. From the matrix, most features exhibited weak to moderate correlations, indicating limited linear redundancy in the dataset. Features thal, ca, exang, oldpeak, and slope showed moderate correlations with the target variable. Therefore, these variables demonstrate the strongest positive associations with disease presence. Thalach showed a moderate negative correlation, which is consistent with clinical expectations. Correlations among predictor variables themselves were generally low, with only a few moderate associations observed, such as between oldpeak and slope. Although no severe multicollinearity was present, the features displayed meaningful relationships with the target outcome, thus supporting their inclusion in subsequent modeling stages \parencite{andrasjanosiHeartDisease1989ba}.
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.9\textwidth]{Matrix.png} % adjust width or height
+    \caption{The Feature correlation matrix}
+    \label{fig:example}
+\end{figure}
+
+Since the two variables (ca and thal) that contained missing values correspond to diagnostic tests whose absence may be associated with patient presentation, testing feasibility, or clinical protocols, two binary missingness indicator features were engineered. These include ca\_missing and thal\_missing. These were assigned a value of 1 when missing and 0 otherwise. These engineered features allow the models to explicitly leverage missingness patterns during the learning process. Furthermore, this approach is well-suited for medical datasets, where the absence of a test result can be as meaningful as the observed value itself \parencite{emmanuelSurveyMissingData2021}. Additionally, given that the dataset contains features measured in different units, such as years, milligrams per deciliter and millimeters of mercury, standardization was applied to achieve uniform feature scaling. Standardization ensured that all features had a mean of zero and a standard deviation of one. Without standardization, features with larger numerical ranges can dominate how certain classification models learn. After scaling, the transformed dataset was ready for model training.
+
+\subsection{Model Training}
+Two machine learning classification models were implemented. The Decision Tree model was trained first. A maximum tree depth of four and a fixed random state of 42 were specified during initial model training. The maximum tree depth was set to prevent overfitting by limiting model complexity. The random state ensured reproducibility, meaning that every time the model was trained using the same data and settings, it produced identical results rather than varying due to internal random processes such as feature or split selection. Any integer value can be used to set the random state, but 42 is commonly chosen by convention. Changing it will result in slightly different model results due to altered random sequences, which can affect predictions and performance metrics \parencite{uludagHyperparametersTuningMethods2024}. The model was then trained using the standardized training dataset through the .fit() function, during which the classifier learned decision rules linking the input features to the disease outcome. 
+
+After training, predictions were generated using the unseen test dataset and model performance was evaluated using standard metrics. These include accuracy, precision, recall, F1-score, confusion matrix and the Receiver Operating Characteristic – Area Under the Curve (ROC-AUC). These metrics enabled evaluation of both predictive correctness and the model’s ability to distinguish between positive and negative classes.
+
+Next, the Random Forest model was trained. As an ensemble learning technique, Random Forest constructs multiple decision trees and aggregates their predictions. This inherently reduces the risk of overfitting typically associated with a single decision tree, thereby improving prediction robustness. The classifier was configured with 100 decision trees, and each tree was permitted to grow without depth restriction, as the ensemble structure of Random Forest naturally mitigates overfitting by aggregating the outputs of many diverse trees. The Random Forest model was evaluated using the same performance metrics applied to the Decision Tree model. Feature importance values were also generated, enabling identification of the most influential clinical variables in predicting heart disease \parencite{moreReviewRandomForest2017}.
+
+For this study, hyperparameter tuning served as a major mechanism for balancing bias and variance and ensuring that both models generalized well to new unseen data. It was conducted using GridSearchCV to systematically identify configurations that improved model generalization and reduced overfitting for both the Decision Tree and Random Forest classifiers \parencite{uludagHyperparametersTuningMethods2024}. For the Decision Tree, the tuning process evaluated variations in maximum tree depth, minimum samples required to split a node, and the choice of impurity criterion. For Random Forest, the grid search explored different numbers of estimators, alternative maximum tree depths, various split thresholds, and different strategies for selecting features at each split. For both models, the tuning process employed ROC-AUC based cross-validation to ensure that the selected parameters enhanced true class separation rather than exploiting coincidental patterns in the training data.
+
+\section{Results and Discussion}
+The performance of the two predictive models was evaluated using a held-out test set of 60 patient records. The Decision Tree classifier demonstrated moderately strong performance on the prediction task. The model achieved an overall accuracy of 0.787 and an ROC-AUC score of 0.857, indicating good discriminative ability between patients with and without heart disease. For the negative class (0), the model attained a precision of 0.83 and a recall of 0.76, yielding an F1-score of 0.79. For the positive class (1), precision was 0.74 with a higher recall of 0.82, resulting in an F1-score of 0.78. These results suggest that the Decision Tree is slightly more sensitive to detecting true positive cases of heart disease while maintaining acceptable precision \parencites{liuRobustDecisionTree2010}{aliRandomForestsDecision2012}.
+
+\begin{table}[h!]
+\centering
+\caption{Decision Tree Classification Report}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1-score & Support \\
+\midrule
+0 & 0.83 & 0.76 & 0.79 & 33 \\
+1 & 0.74 & 0.82 & 0.78 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Model Performance Comparison}
+\begin{tabular}{lcc}
+\toprule
+Model & Accuracy & ROC-AUC \\
+\midrule
+Decision Tree & 0.786885 & 0.857143 \\
+Random Forest & 0.885246 & 0.956169 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Random Forest classifier exhibited markedly improved performance compared to the Decision Tree model. It achieved an accuracy of 0.885 and a high ROC-AUC score of 0.956, demonstrating excellent ability to distinguish between patients with and without heart disease. For the negative class (0), the Random Forest attained a precision of 0.96 and a recall of 0.82, producing an F1-score of 0.89. Conversely, for the positive class (1), precision was 0.82 with a recall of 0.96, yielding an F1-score of 0.89. These results indicate that the model is highly effective at correctly identifying true positive cases while maintaining strong precision, reflecting the advantages of ensemble learning in enhancing robustness and generalization performance across classes \parencite{salmanRandomForestAlgorithm2024}.
+
+\begin{table}[h!]
+\centering
+\caption{Random Forest Classification Report}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1-score & Support \\
+\midrule
+0 & 0.96 & 0.82 & 0.89 & 33 \\
+1 & 0.82 & 0.96 & 0.89 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.9\textwidth]{CMTX.png} % adjust width or height
+    \caption{Confusion matrices for both models}
+    \label{fig:example}
+\end{figure}
+
+The Random Forest model identified thal, thalach, cp and ca as the most influential predictors, suggesting that abnormalities in thallium stress test results, maximum heart rate, chest-pain type, and major vessel involvement carry the strongest signal for distinguishing heart disease cases. In contrast, features such as fasting blood sugar and resting ECG contributed minimally, indicating that their predictive value for heart disease within this dataset is limited.
+
+\begin{figure}[h!] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.9\textwidth]{FIMPT.png} % adjust width or height
+    \caption{Feature Importance for Random Forest}
+    \label{fig:example}
+\end{figure}
+
+
+The Decision Tree displays the typical pattern of a single-estimator model. It captures meaningful structure in the data but remains limited by its inherent instability and tendency to overfit specific decision boundaries. This is reflected in its balanced yet modest discriminatory ability. In contrast, the Random Forest presents a clear upward shift in overall performance, consistent with the theoretical strengths of ensemble learning. By aggregating multiple decorrelated trees, the Random Forest reduces variance and forms more robust, generalizable decision regions \parencites{dhankaRandomForestHeart2021}{moreReviewRandomForest2017}. This translates into better class separation and more reliable predictions. This performance pattern aligns with expectations in medical classification tasks, where ensembles often outperform single learners due to their capacity to capture complex, nonlinear interactions that single trees may miss. However, the performance demonstrated by the Random Forest indicates that the raw, default configurations of both models may not be operating at their full potential, providing a strong rationale for hyperparameter tuning \parencite{uludagHyperparametersTuningMethods2024}.
+
+\begin{figure}[H] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.6\textwidth]{CURV.png} % adjust width or height
+    \caption{ROC-AUC Curve for the models}
+    \label{fig:example}
+\end{figure}
+
+For the Decision Tree classifier, the hyperparameter tuning process identified entropy as the optimal splitting criterion, a maximum depth of four, and a minimum of ten samples required to split a node. Under these optimized conditions, the tuned Decision Tree achieved an accuracy of 78.69\% and a ROC–AUC of 0.858. In comparison, the Random Forest model achieved its best performance with 100 estimators, a maximum depth of four, a minimum samples split of five, and the use of sqrt for feature selection at each split. This configuration produced an accuracy of 90.16\% and ROC–AUC of 0.961.
+
+\begin{figure}[h] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.6\textwidth]{ROC AFTA.png} % adjust width or height
+    \caption{ROC-AUC Curve for the models after tuning}
+    \label{fig:example}
+\end{figure}
+
+Hyperparameter tuning produced no meaningful change in the performance of the Decision Tree, with accuracy remaining essentially identical and ROC–AUC showing a similarly negligible difference. This outcome indicates that the Decision Tree had already reached the limits of its representational capacity on this dataset, and further parameter adjustments did not meaningfully enhance its discriminative ability. In contrast, the Random Forest exhibited a more notable improvement, with accuracy increasing from 88.5\% to 90.16\% and ROC–AUC rising from 0.956 to 0.961. This demonstrates that ensemble methods benefit more substantially from hyperparameter optimization.
+
+\begin{figure}[h] % 'h!' = place the image approximately here
+    \centering
+    \includegraphics[width=0.9\textwidth]{MTX AFT.png} % adjust width or height
+    \caption{Confusion Matrices for the models after tuning}
+    \label{fig:example}
+\end{figure}
+
+\begin{table}[h!]
+\centering
+\caption{Model Performance Comparison Before and After Hyperparameter Tuning}
+\renewcommand{\arraystretch}{1.1}
+
+\begin{tabularx}{\textwidth}{lXXXXXX}
+\hline
+\textbf{Model} & 
+\textbf{Accuracy} & 
+\textbf{\centering Sensitivity \\ (Recall)} & 
+\textbf{\centering Specificity} & 
+\textbf{\centering Precision} & 
+\textbf{\centering F1 Score} & 
+\textbf{\centering ROC-AUC} \\
+\hline
+Decision Tree (Before)  & 0.787 & 0.821 & 0.758 & 0.742 & 0.780 & 0.857 \\
+Decision Tree (After)   & 0.787 & 0.786 & 0.788 & 0.759 & 0.772 & 0.858 \\
+Random Forest (Before)  & 0.885 & 0.964 & 0.818 & 0.818 & 0.885 & 0.956 \\
+Random Forest (After)   & 0.902 & 0.929 & 0.879 & 0.867 & 0.897 & 0.961 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Conclusion}
+The comparative evaluation of the Decision Tree and Random Forest models revealed superiority of the ensemble learning models. The Random Forest achieved higher overall accuracy, enhanced discrimination ability as evidenced by a stronger ROC-AUC, and a significantly better capacity to minimize false negtives. While the Decision Tree offers the advantage of interpretability, its limited recall reduces its suitability for real-world clinical deployment where patient outcomes often rely on early detection. The results thus suggest that clinical decision support systems designed for heart disease screening would benefit from adopting ensemble learning methods, particularly Random Forest models. Such systems should be deployed as complementary analytical tools that assist clinicians in making informed judgments rather than replacing professional expertise. 
+
+For practical implementation, the analytical pipeline must include routine validation and retraining to ensure that model performance remains stable as patient demographics and diagnostic patterns evolve. Furthermore, because Random Forests lack the direct interpretability of traditional decision trees, future integration in clinical settings should be accompanied by interpretability approaches to ensure that model outputs can be justified to medical stakeholders. Strengthening data collection and documentation practices is also be essential, as consistent and comprehensive data input is fundamental to maintaining predictive reliability over time.
+
+One limitation for this study is that, the Cleveland Heart Disease Dataset, while widely recognized in the research community, includes a relatively modest number of instances and may not fully represent the diversity of cardiovascular patient profiles encountered in real-world healthcare settings. The dataset is restricted to a limited set of structured clinical variables, leaving out other potentially influential predictors such as detailed laboratory biomarkers, genetic information, imaging data, behavioral factors and broader socioeconomic determinants known to affect cardiovascular health outcomes. The study also relied on a static training and testing approach, so the models were not evaluated in a dynamic environment where the underlying data distribution may shift over time. Therefore, future investigations should seek to validate the findings using larger and more diverse datasets to enhance generalizability beyond the Cleveland Heart Disease Dataset. 
+
+Incorporating additional data modalities such as imaging, genomic profiles, continuous physiological monitoring and lifestyle information would allow the development of richer and more comprehensive predictive models capable of uncovering deeper clinical relationships. Advancing beyond static classification, researchers should explore models designed for longitudinal prediction or survival analysis. This will enable the estimation of not only the probability of disease but also the likely timing and progression of cardiac events. The development of adaptive or continuously learning systems may further strengthen clinical utility by ensuring that models remain calibrated to contemporary patient populations and diagnostic practices. Continued emphasis on explainable artificial intelligence will also be crucial to ensure that highly performing models retain clinical trust and accountability.
+
+
+
+\printbibliography
+
+\end{document}
